@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>My stay plan</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Figtree;src:url(assets/fonts/figtree-latin-wght-normal.woff2);font-weight:300 900}
+*{box-sizing:border-box}body{margin:0;background:#15110f;color:#fbf7f2;font:17px/1.45 Figtree,system-ui,sans-serif}header{position:relative;height:62vh;min-height:380px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:space-between;padding:20px}header::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,10,8,.5),transparent 40%,#15110f)}header>*{position:relative}header img{height:58px;align-self:flex-start}h1{font-size:40px;line-height:1.05;margin:0 0 8px}main{max-width:680px;margin:auto;padding:0 20px 60px}h2{font-size:26px;margin:36px 0 14px}article{position:relative;height:210px;border-radius:22px;overflow:hidden;margin-bottom:14px;background:#4a3527 center/cover;display:flex;align-items:flex-end;padding:18px}article::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 10%,rgba(12,8,6,.93))}article div{position:relative}b{display:block;font-size:22px;line-height:1.15}time{color:#f2c230;font-weight:700;font-size:20px}small{font-size:15px;color:#ddd2c7}</style></head>
+<body><header id="h"><img src="assets/brand/365-logo-white.png" alt="365"><div><h1 id="t"></h1><span id="s"></span></div></header><main id="m"></main>
+<script src="data/mockData.js"></script><script>
+{ // Reads the plan from the part of the link after #, for example #20261228_0wl140002
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e},bg=(e,p)=>e.style.backgroundImage=`url("${p.split("/").map(encodeURIComponent).join("/")}")`;
+const [start,...list]=location.hash.slice(1).split("_"),items=list.map(c=>/^(\d)([a-z]{2})(\d\d)(\d\d)(\d\d)$/.exec(c)).filter(Boolean).map(m=>({d:+m[1],a:DATA.activities.find(a=>a.id===m[2]),h:+m[3],m:+m[4],n:+m[5]})).filter(x=>x.a);
+const day=d=>new Date(+start.slice(0,4),+start.slice(4,6)-1,+start.slice(6,8)+d),p=n=>String(n).padStart(2,"0"),m=document.getElementById("m");
+bg(document.getElementById("h"),items[0]?items[0].a.image:DATA.homeImage);
+document.getElementById("t").textContent=items.length?"Your stay, day by day":"No plan found";document.getElementById("s").textContent=items.length?DATA.brand.property:"Please scan the code on your room TV again.";
+let last=-1;for(const x of items){if(x.d!==last){m.append(el("h2",day(x.d).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})));last=x.d}
+const c=el("article"),b=el("div"),end=x.h*60+x.m+x.a.mins;bg(c,x.a.image);b.append(el("time",`${p(x.h)}:${p(x.m)} to ${p(Math.floor(end/60)%24)}:${p(end%60)}`),el("b",x.a.name),el("small",`${x.a.text} For ${x.n} guest${x.n>1?"s":""}.`));c.append(b);m.append(c)}
+if(items.length)m.append(el("small","Times are a plan, not a booking. Reception will confirm."));
+}</script></body></html>
