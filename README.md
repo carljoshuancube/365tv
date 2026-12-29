@@ -33,9 +33,9 @@ Activity prices are guide prices, and none of the prices, times or limits have b
 The website is on Vercel, which updates it whenever this repository changes. `api/proxy.js` passes `/api/...` to the back end with the visitor's IP address and rough place.
 The back end (`backend/index.mjs`) runs as the function `tv365` in the Neon project `365-tv`, beside its database (`backend/schema.sql`). Changing the copy here does not change the running one: deploy it to Neon. Neon supplies the database password, so it is never in this repository.
 1. A visitor registers. Their details are saved and they also send them on WhatsApp.
-2. Open Backstage (first screen, or add `#admin` to the address). Press Make login, then Send on WhatsApp.
+2. Open Backstage (first screen, or add `#admin` to the address). Press Give a code, then Send on WhatsApp. The visitor chooses Enter my code and types the 4 digits. A spare code handed out by hand also works: the person appears as Tester plus the code, or under their own name if they registered in the same browser.
 3. Activity shows pages, presses, films, requests, IP address, rough place and device. Devices lists each log-in. The log downloads as a spreadsheet file.
-Passwords are stored scrambled and cannot be read back; make a new one if a tester loses theirs. What people type is never logged. Logs are deleted after 180 days, and testers are told about logging before they register. Deleting a tester deletes their activity too.
+Ten wrong codes from one address pause it for 15 minutes. Four digits suit a test run, not private guest data. What people type is never logged. Logs are deleted after 180 days, and testers are told about logging before they register. Deleting a tester deletes their activity too.
 For hotel TVs with no login, set `required: false` in `data/access.js`.
 
 ## Conferences
