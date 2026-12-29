@@ -906,10 +906,10 @@ if (DATA.access.server) {
   const reg = acts.register, log = acts.login;
   Object.assign(acts, {
     register() { reg(); const old = F.send; F.send = v => { const e = old(v); if (typeof e === "string") return e; api("register", { name: v.name, business: v.biz, role: v.role, town: v.town, phone: v.tel, email: v.mail }).catch(x => toast(x.message + " You can still send it on WhatsApp.", true)); }; },
-    login() { log(); F.text = "Use the username and password we sent you on WhatsApp. " + LOGNOTE; redraw(); F.send = v => { if (!v.u || !v.p) return "Enter your username and password."; doing(once(async () => { const j = await api("login", { username: v.u, password: v.p }); SV.user = j.user; SV.admin = false; who(); go("home"); })); return "Checking your login..."; }; },
-    async signout() { flush(); try { await api("logout", {}); } catch { /* signs out on this device anyway */ } SV.user = null; SV.admin = false; BK.data = BK.made = null; acts.endstay(); who(); render(); },
+    login() { log(); F.text = "Use the username and password we sent you on WhatsApp. " + LOGNOTE; redraw(); F.send = v => { if (!v.u || !v.p) return "Enter your username and password."; doing(once(async () => { const j = await api("login", { username: v.u, password: v.p }); SV.user = j.user; SV.admin = false; store.set("in", 1); who(); go("home"); })); return "Checking your login..."; }; },
+    async signout() { flush(); try { await api("logout", {}); } catch { /* signs out on this device anyway */ } SV.user = null; SV.admin = false; store.set("in", 0); BK.data = BK.made = null; acts.endstay(); who(); render(); },
     backstage() { if (SV.admin) { open(html, { bks: 1 }); load(); return; } open(() => `<div class="panel" style="width:84rem"><h2>Backstage</h2><p>For the 365 TV team only.</p><input class="inp" id="bkp" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Backstage passcode" data-go="bkin"><div class="acts">${B("btn p", "bkin", "Open Backstage")}${B("btn", "back", "Cancel")}</div></div>`); $("#bkp").focus(); },
-    bkin: once(() => doing(async () => { await api("admin/login", { passcode: $("#bkp").value.trim() }); SV.admin = true; SV.user = null; who(); close(false); render(); acts.backstage(); })),
+    bkin: once(() => doing(async () => { await api("admin/login", { passcode: $("#bkp").value.trim() }); SV.admin = true; SV.user = null; store.set("in", 1); who(); close(false); render(); acts.backstage(); })),
     admtab(k) { BK.tab = k; up(); if (k === "act") load(); }, admload() { load(); }, admhide() { BK.made = null; up(); }, admwho(id) { BK.who = +id; BK.tab = "act"; BK.ev = null; up(); load(); },
     admake: once(id => doing(async () => { BK.days = +($("#bkd")?.value || 14); BK.made = await api("admin/make", { id: +id, days: BK.days }); await load(); layers.at(-1).el.querySelector(".panel").scrollTop = 0; })),
     admadd: once(() => doing(async () => { BK.days = +$("#bkd").value; BK.made = await api("admin/make", { name: $("#bkn").value, phone: $("#bkt").value, days: BK.days }); await load(); layers.at(-1).el.querySelector(".panel").scrollTop = 0; })),
@@ -923,6 +923,7 @@ if (DATA.access.server) {
   setInterval(() => { if (layers.at(-1)?.bks && !document.hidden && !$("input:focus,select:focus", layers.at(-1).el)) load(); }, 30000);
 }
 addEventListener("resize", fit); fit();
-if (DATA.access.server) Promise.race([api("me"), new Promise((_, n) => setTimeout(n, 8000))]).then(m => { SV.user = m.user; SV.admin = m.admin; }).catch(() => {}).then(() => { who(); render(); track("visit", S.route[0] === "welcome" && document.referrer ? "from " + new URL(document.referrer).hostname : ""); if (location.hash === "#admin") acts.backstage(); });
+if (DATA.access.server && !store.get("in", 0) && location.hash !== "#admin") { who(); render(); }
+if (DATA.access.server) Promise.race([api("me"), new Promise((_, n) => setTimeout(n, 8000))]).then(m => { SV.user = m.user; SV.admin = m.admin; }).catch(() => {}).then(() => { const was = store.get("in", 0), on = SV.user || SV.admin ? 1 : 0; store.set("in", on); who(); if (on || was || location.hash === "#admin") render(); track("visit", S.route[0] === "welcome" && document.referrer ? "from " + new URL(document.referrer).hostname : ""); if (location.hash === "#admin") acts.backstage(); });
 else { who(); render(); if (location.hash === "#admin") acts.backstage(); } setInterval(() => { if (!inMenuNow() || root.classList.contains("mdrawer")) paintMenu(); }, 5000);
 }

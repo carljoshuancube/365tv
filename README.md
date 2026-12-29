@@ -30,7 +30,7 @@ Activity prices are guide prices, and none of the prices, times or limits have b
 
 ## Live site, logins and activity log
 
-The website is on Vercel, which updates it whenever this repository changes. `vercel.json` passes `/api/...` to the back end.
+The website is on Vercel, which updates it whenever this repository changes. `api/proxy.js` passes `/api/...` to the back end with the visitor's IP address and rough place.
 The back end (`backend/index.mjs`) runs as the function `tv365` in the Neon project `365-tv`, beside its database (`backend/schema.sql`). Changing the copy here does not change the running one: deploy it to Neon. Neon supplies the database password, so it is never in this repository.
 1. A visitor registers. Their details are saved and they also send them on WhatsApp.
 2. Open Backstage (first screen, or add `#admin` to the address). Press Make login, then Send on WhatsApp.
